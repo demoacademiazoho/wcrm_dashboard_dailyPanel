@@ -155,6 +155,8 @@ export async function getOverdueReservations(): Promise<OverdueItem[]> {
   const today = toZohoDate(new Date())
   return rows
     .filter((r) => r.End_Date && String(r.End_Date).slice(0, 10) < today)
+    // Reservas Concluídas já não estão em atraso (a flag Is_Overdue é manual e pode ficar ligada)
+    .filter((r) => r.Reservation_Status !== 'Concluída')
     .map((r) => {
       const accountId = related(r, 'Account', 'id') || r.Account?.id || ''
       return {
